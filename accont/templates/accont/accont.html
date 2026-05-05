@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پروفایل کاربری - MelodyWave</title>
+    
+    <!-- CSS گلوبال بک‌گراند -->
+    <link rel="stylesheet" href="{% static 'css/st.css' %}">
+    
+    <!-- CSS اختصاصی پروفایل -->
+    <link rel="stylesheet" href="{% static 'accont/css/accont.css' %}">
+</head>
+<body>
+    <!-- ===== بک‌گراند مشترک ===== -->
+    <div class="bg-animated-layer">
+        <div class="blue-light-beam"></div>
+        <div class="red-light-beam"></div>
+        <div class="blue-light-beam-2"></div>
+        <div class="blue-light-beam-reverse"></div>
+        <div class="red-light-beam-reverse"></div>
+        <div class="blue-light-beam-reverse-2"></div>
+    </div>
+
+    <div class="music-bg">
+        <span class="note-static" style="top: 5%; left: 8%;">♪</span>
+        <span class="note-static" style="top: 15%; left: 85%;">♫</span>
+        <span class="note-static" style="top: 25%; left: 12%;">♬</span>
+        <span class="note-static" style="top: 18%; left: 72%;">🎵</span>
+        <span class="note-static" style="top: 35%; left: 5%;">🎶</span>
+        <span class="note-static" style="top: 45%; left: 90%;">♩</span>
+        <span class="note-static" style="top: 55%; left: 18%;">♪</span>
+        <span class="note-static" style="top: 50%; left: 78%;">♫</span>
+        <span class="note-static" style="top: 65%; left: 8%;">♬</span>
+        <span class="note-static" style="top: 70%; left: 82%;">🎵</span>
+        <span class="note-static" style="top: 80%; left: 25%;">🎶</span>
+        <span class="note-static" style="top: 85%; left: 62%;">♩</span>
+        <span class="note-static" style="top: 10%; left: 48%;">♪</span>
+        <span class="note-static" style="top: 40%; left: 55%;">♬</span>
+        <span class="note-static" style="top: 60%; left: 45%;">♫</span>
+        <span class="note-static" style="top: 75%; left: 35%;">🎵</span>
+        <span class="note-static" style="top: 30%; left: 95%;">♩</span>
+        <span class="note-static" style="top: 90%; left: 15%;">🎶</span>
+        <span class="note-static" style="top: 22%; left: 38%;">♬</span>
+        <span class="note-static" style="top: 68%; left: 68%;">♪</span>
+    </div>
+
+    <div class="bg-particles">
+        <div class="particle" style="top: 10%; left: 15%;"></div>
+        <div class="particle" style="top: 20%; left: 75%;"></div>
+        <div class="particle" style="top: 30%; left: 25%;"></div>
+        <div class="particle" style="top: 40%; left: 85%;"></div>
+        <div class="particle" style="top: 50%; left: 10%;"></div>
+        <div class="particle" style="top: 60%; left: 70%;"></div>
+        <div class="particle" style="top: 70%; left: 30%;"></div>
+        <div class="particle" style="top: 80%; left: 60%;"></div>
+        <div class="particle" style="top: 15%; left: 50%;"></div>
+        <div class="particle" style="top: 35%; left: 40%;"></div>
+        <div class="particle" style="top: 55%; left: 90%;"></div>
+        <div class="particle" style="top: 75%; left: 5%;"></div>
+        <div class="particle" style="top: 8%; left: 65%;"></div>
+        <div class="particle" style="top: 48%; left: 55%;"></div>
+        <div class="particle" style="top: 88%; left: 45%;"></div>
+    </div>
+
+    <div class="bg-glow-center"></div>
+
+    <!-- ===== نوبار ===== -->
+    <nav class="top-navbar">
+        <div class="nav-inner">
+            <div class="nav-group right">
+                <a href="{% url 'home' %}" class="nav-link home-link">
+                    <span class="nav-icon">🏠</span>
+                    <span>خانه</span>
+                </a>
+                <a href="{% url 'mosaic' %}" class="nav-link">
+                    <span class="nav-icon">🎵</span>
+                    <span>آهنگ‌ها</span>
+                </a>
+            </div>
+            <div class="site-logo">🎵 MelodyWave</div>
+            <div class="nav-group left">
+                <a href="{% url 'khan' %}" class="nav-link">
+                    <span class="nav-icon">🎤</span>
+                    <span>خوانندگان</span>
+                </a>
+                <a href="{% url 'zhanr' %}" class="nav-link">
+                    <span class="nav-icon">📁</span>
+                    <span>ژانرها</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== محتوای اصلی ===== -->
+    <div class="container">
+        <div class="top-actions">
+            {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'admin' %}" class="action-btn admin-btn">
+                ⚙️ پنل ادمین
+            </a>
+            {% endif %}
+            
+            <form method="post" action="{% url 'logout' %}" class="logout-form-top">
+                {% csrf_token %}
+                <button type="submit" class="action-btn logout-btn">🚪 خروج</button>
+            </form>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-header">
+                {% if hesab.profil_pic and hesab.profil_pic.url %}
+                    <img src="{{ hesab.profil_pic.url }}" alt="پروفایل" class="profile-picture">
+                {% else %}
+                    <div class="default-avatar">
+                        {{ hesab.username|first|upper }}
+                    </div>
+                {% endif %}
+                
+                <h1 class="username">@{{ hesab.username }}</h1>
+                {% if hesab.first_name or hesab.last_name %}
+                    <p class="full-name">{{ hesab.first_name }} {{ hesab.last_name }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="profile-body">
+                <div class="info-grid">
+                    <div class="info-card">
+                        <span class="info-icon">👤</span>
+                        <span class="info-label">نام کاربری</span>
+                        <span class="info-value">{{ hesab.username }}</span>
+                    </div>
+                    
+                    <div class="info-card">
+                        <span class="info-icon">📛</span>
+                        <span class="info-label">نام</span>
+                        <span class="info-value">{{ hesab.first_name|default:"ثبت نشده" }}</span>
+                    </div>
+                    
+                    <div class="info-card">
+                        <span class="info-icon">📛</span>
+                        <span class="info-label">نام خانوادگی</span>
+                        <span class="info-value">{{ hesab.last_name|default:"ثبت نشده" }}</span>
+                    </div>
+                    
+                    <div class="info-card">
+                        <span class="info-icon">📧</span>
+                        <span class="info-label">ایمیل</span>
+                        <span class="info-value">{{ hesab.email|default:"ثبت نشده" }}</span>
+                    </div>
+                    
+                    <div class="info-card">
+                        <span class="info-icon">📞</span>
+                        <span class="info-label">تلفن</span>
+                        <span class="info-value">{{ hesab.phon_number|default:"ثبت نشده" }}</span>
+                    </div>
+                    
+                    <div class="info-card">
+                        <span class="info-icon">🎂</span>
+                        <span class="info-label">تاریخ تولد</span>
+                        <span class="info-value">{{ hesab.birthdate|default:"ثبت نشده"|date:"Y/m/d" }}</span>
+                    </div>
+                    
+                    <div class="info-card">
+                        <span class="info-icon">📍</span>
+                        <span class="info-label">آدرس</span>
+                        <span class="info-value">{{ hesab.address|default:"ثبت نشده" }}</span>
+                    </div>
+                </div>
+                
+                {% if hesab.bio %}
+                <div class="bio-section">
+                    <h3 class="bio-title">📝 بیوگرافی</h3>
+                    <p class="bio-text">{{ hesab.bio|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                <a href="#" class="edit-profile-btn">
+                    ✏️ ویرایش پروفایل
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

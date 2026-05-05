@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آهنگ‌ها - MelodyWave</title>
+    <link rel="stylesheet" href="{% static 'css/ahang.css' %}">
+</head>
+<body>
+
+    <div class="bg-extra-glow"></div>
+    <div class="music-notes" id="musicNotes"></div>
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <nav class="navbar">
+        <div class="nav-inner">
+            <div class="nav-group right">
+                <a href="{% url 'home' %}" class="nav-link home-link"><span class="nav-icon">🏠</span><span>خانه</span></a>
+                <a href="{% url 'mosaic' %}" class="nav-link active"><span class="nav-icon">🎵</span><span>آهنگ‌ها</span></a>
+            </div>
+            <div class="site-logo" id="siteLogo">🎵 MelodyWave</div>
+            <div class="nav-group left">
+                <a href="{% url 'khan' %}" class="nav-link artist-nav"><span class="nav-icon">🎤</span><span>خوانندگان</span></a>
+                <a href="{% url 'zhanr' %}" class="nav-link genre-nav"><span class="nav-icon">📁</span><span>ژانرها</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero"><h1>🎵 همه آهنگ‌ها</h1></section>
+
+    <main class="main-content">
+        {% if mosiqs %}
+            <div class="songs-grid-2col" id="songsGrid">
+                {% for mos in mosiqs %}
+                    <div class="song-card" data-title="{{ mos.title }}" data-artist="{{ mos.author.name }}" data-cover="{% if mos.cover %}{{ mos.cover.url }}{% endif %}" data-audio="{% if mos.mosic %}{{ mos.mosic.url }}{% endif %}" data-index="{{ forloop.counter0 }}">
+                        <div class="card-cover">
+                            {% if mos.cover %}<img src="{{ mos.cover.url }}" alt="{{ mos.title }}" loading="lazy">{% else %}<div class="no-cover">🎵</div>{% endif %}
+                        </div>
+                        <div class="card-info">
+                            <h3 class="card-title">{{ mos.title }}</h3>
+                            <div class="artist-category">
+                                <a href="{% url 'ahkhan' mos.author.id %}" class="artist-link" onclick="event.stopPropagation();">🎤 {{ mos.author.name }}</a>
+                                <span class="category">{{ mos.category.name }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if mosiqs.has_other_pages %}
+            <div class="pagination">
+                {% if mosiqs.has_previous %}<a href="?page={{ mosiqs.previous_page_number }}" class="page-btn">‹</a>{% endif %}
+                {% for num in mosiqs.paginator.page_range %}
+                    {% if num == mosiqs.number %}<span class="page-btn active">{{ num }}</span>
+                    {% elif num > mosiqs.number|add:'-3' and num < mosiqs.number|add:'3' %}<a href="?page={{ num }}" class="page-btn">{{ num }}</a>{% endif %}
+                {% endfor %}
+                {% if mosiqs.has_next %}<a href="?page={{ mosiqs.next_page_number }}" class="page-btn">›</a>{% endif %}
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="empty"><div class="empty-icon">🎵</div><h2>هنوز آهنگی اضافه نشده!</h2><p>منتظر آهنگ‌های جدید باش</p></div>
+        {% endif %}
+    </main>
+
+    <div class="player-bar">
+        <div class="player-inner">
+            <div class="player-song-info">
+                <div class="player-cover-wrapper">
+                    <img id="playerCoverImg" src="" alt="" class="player-cover"><div class="player-cover-border"></div>
+                </div>
+                <div class="player-text">
+                    <span id="playerTitle" class="p-title">آهنگی انتخاب نشده</span>
+                    <span id="playerArtist" class="p-artist">-</span>
+                </div>
+            </div>
+            <div class="player-controls">
+                <button class="ctrl-btn" onclick="prevSong()">⏮</button>
+                <button id="mainPlayBtn" class="ctrl-btn play-main" onclick="togglePlay()">▶</button>
+                <button class="ctrl-btn" onclick="nextSong()">⏭</button>
+            </div>
+            <div class="player-progress">
+                <span id="currentTime" class="time-label">0:00</span>
+                <input type="range" id="progressBar" class="progress-slider" value="0" min="0" max="100" step="0.1" oninput="seekTo(this.value)">
+                <span id="totalTime" class="time-label">0:00</span>
+            </div>
+            <div class="player-volume">
+                <span class="vol-icon" onclick="toggleMute()">🔊</span>
+                <input type="range" id="volumeBar" class="volume-slider" value="80" min="0" max="100" oninput="setVolume(this.value)">
+            </div>
+        </div>
+    </div>
+    <audio id="audioPlayer" preload="auto"></audio>
+
+    <script>
+        // ===== نت‌های موسیقی =====
+        const notesContainer = document.getElementById('musicNotes');
+        const noteSymbols = ['♪', '♫', '♬', '🎵', '🎶', '𝄞', '𝄢', '♩', '♪', '♫'];
+        for (let i = 0; i < 25; i++) {
+            const note = document.createElement('span');
+            note.className = 'note';
+            note.textContent = noteSymbols[Math.floor(Math.random() * noteSymbols.length)];
+            note.style.left = Math.random() * 95 + '%';
+            note.style.fontSize = (Math.random() * 22 + 16) + 'px';
+            note.style.animationDuration = (Math.random() * 18 + 14) + 's';
+            note.style.animationDelay = (Math.random() * 16) + 's';
+            notesContainer.appendChild(note);
+        }
+
+        // ===== ذرات =====
+        const bp = document.getElementById('bgParticles');
+        for (let i = 0; i < 55; i++) {
+            const p = document.createElement('div'); p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDuration = (Math.random() * 12 + 9) + 's';
+            p.style.animationDelay = (Math.random() * 12) + 's';
+            const s = Math.random() * 2.5 + 1; p.style.width = s + 'px'; p.style.height = s + 'px';
+            bp.appendChild(p);
+        }
+
+        // ===== پلیر =====
+        const audio = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('mainPlayBtn');
+        const progressBar = document.getElementById('progressBar');
+        const currentTimeEl = document.getElementById('currentTime');
+        const totalTimeEl = document.getElementById('totalTime');
+        const volumeBar = document.getElementById('volumeBar');
+        const playerCover = document.getElementById('playerCoverImg');
+        const playerTitle = document.getElementById('playerTitle');
+        const playerArtist = document.getElementById('playerArtist');
+        const volIcon = document.querySelector('.vol-icon');
+        const siteLogo = document.getElementById('siteLogo');
+        let currentSongIndex = -1, allSongCards = [], isPlaying = false, isMuted = false, lastVolume = 80;
+
+        function collectSongs() { allSongCards = Array.from(document.querySelectorAll('.song-card[data-audio]')); }
+        collectSongs();
+
+        document.addEventListener('click', function(e) {
+            const card = e.target.closest('.song-card');
+            if (card && !e.target.closest('a')) {
+                const src = card.getAttribute('data-audio'); if (!src) return;
+                const title = card.getAttribute('data-title'), artist = card.getAttribute('data-artist'), cover = card.getAttribute('data-cover'), index = parseInt(card.getAttribute('data-index'));
+                document.querySelectorAll('.song-card').forEach(c => c.classList.remove('playing-now'));
+                card.classList.add('playing-now');
+                if (currentSongIndex === index && audio.src.includes(src)) { togglePlay(); }
+                else { currentSongIndex = index; audio.src = src; playerCover.src = cover || ''; playerTitle.textContent = title; playerArtist.textContent = artist; audio.load(); audio.play().then(() => { isPlaying = true; updatePlayBtn(); }).catch(() => {}); }
+            }
+        });
+
+        function togglePlay() { if (!audio.src) { if (allSongCards.length) allSongCards[0].click(); return; } if (isPlaying) { audio.pause(); isPlaying = false; } else { audio.play().then(() => { isPlaying = true; }).catch(() => {}); } updatePlayBtn(); }
+        function updatePlayBtn() { playBtn.textContent = isPlaying ? '⏸' : '▶'; }
+        function prevSong() { if (!allSongCards.length) return; let i = currentSongIndex - 1; if (i < 0) i = allSongCards.length - 1; allSongCards[i].click(); }
+        function nextSong() { if (!allSongCards.length) return; let i = currentSongIndex + 1; if (i >= allSongCards.length) i = 0; allSongCards[i].click(); }
+
+        audio.addEventListener('play', () => { isPlaying = true; updatePlayBtn(); siteLogo.classList.add('playing-glow'); });
+        audio.addEventListener('pause', () => { isPlaying = false; updatePlayBtn(); siteLogo.classList.remove('playing-glow'); });
+        audio.addEventListener('ended', nextSong);
+        audio.addEventListener('timeupdate', () => { if (audio.duration) { const p = (audio.currentTime / audio.duration) * 100; progressBar.value = p; progressBar.style.background = 'linear-gradient(90deg, #ff1e3c 0%, #ff1e3c ' + p + '%, #0066ff ' + p + '%, #0066ff 100%)'; currentTimeEl.textContent = ft(audio.currentTime); } });
+        audio.addEventListener('loadedmetadata', () => { totalTimeEl.textContent = ft(audio.duration); progressBar.value = 0; currentTimeEl.textContent = '0:00'; progressBar.style.background = 'linear-gradient(90deg, #ff1e3c 0%, #0066ff 100%)'; });
+        function seekTo(v) { if (audio.duration) audio.currentTime = (v / 100) * audio.duration; }
+        function setVolume(v) { audio.volume = v / 100; volumeBar.value = v; updateVolumeIcon(v); if (v > 0) { isMuted = false; lastVolume = v; } }
+        function toggleMute() { if (isMuted) { audio.volume = lastVolume / 100; volumeBar.value = lastVolume; } else { lastVolume = volumeBar.value; audio.volume = 0; volumeBar.value = 0; } isMuted = !isMuted; updateVolumeIcon(volumeBar.value); }
+        function updateVolumeIcon(v) { volIcon.textContent = v == 0 ? '🔇' : v < 50 ? '🔉' : '🔊'; }
+        function ft(s) { if (isNaN(s)) return '0:00'; const m = Math.floor(s / 60), sec = Math.floor(s % 60); return m + ':' + (sec < 10 ? '0' : '') + sec; }
+        audio.volume = volumeBar.value / 100;
+    </script>
+</body>
+</html>

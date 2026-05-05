@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ژانرهای موسیقی - MelodyWave</title>
+    <link rel="stylesheet" href="{% static 'css/category.css' %}">
+    <link rel="stylesheet" href="{% static 'css/st.css' %}">
+</head>
+<body>
+    <!-- لایه بک‌گراند متحرک با نورهای خطی نئونی -->
+<div class="bg-animated-layer">
+    <!-- نورهای شرق به غرب -->
+    <div class="blue-light-beam"></div>
+    <div class="red-light-beam"></div>
+    <div class="blue-light-beam-2"></div>
+    
+    <!-- نورهای غرب به شرق -->
+    <div class="blue-light-beam-reverse"></div>
+    <div class="red-light-beam-reverse"></div>
+    <div class="blue-light-beam-reverse-2"></div>
+</div>
+
+<!-- نت‌های موسیقی ثابت -->
+<div class="music-bg">
+    <span class="note-static" style="top: 5%; left: 8%;">♪</span>
+    <span class="note-static" style="top: 15%; left: 85%;">♫</span>
+    <span class="note-static" style="top: 25%; left: 12%;">♬</span>
+    <span class="note-static" style="top: 18%; left: 72%;">🎵</span>
+    <span class="note-static" style="top: 35%; left: 5%;">🎶</span>
+    <span class="note-static" style="top: 45%; left: 90%;">♩</span>
+    <span class="note-static" style="top: 55%; left: 18%;">♪</span>
+    <span class="note-static" style="top: 50%; left: 78%;">♫</span>
+    <span class="note-static" style="top: 65%; left: 8%;">♬</span>
+    <span class="note-static" style="top: 70%; left: 82%;">🎵</span>
+    <span class="note-static" style="top: 80%; left: 25%;">🎶</span>
+    <span class="note-static" style="top: 85%; left: 62%;">♩</span>
+    <span class="note-static" style="top: 10%; left: 48%;">♪</span>
+    <span class="note-static" style="top: 40%; left: 55%;">♬</span>
+    <span class="note-static" style="top: 60%; left: 45%;">♫</span>
+    <span class="note-static" style="top: 75%; left: 35%;">🎵</span>
+    <span class="note-static" style="top: 30%; left: 95%;">♩</span>
+    <span class="note-static" style="top: 90%; left: 15%;">🎶</span>
+    <span class="note-static" style="top: 22%; left: 38%;">♬</span>
+    <span class="note-static" style="top: 68%; left: 68%;">♪</span>
+</div>
+
+<!-- ذرات ثابت -->
+<div class="bg-particles">
+    <div class="particle" style="top: 10%; left: 15%;"></div>
+    <div class="particle" style="top: 20%; left: 75%;"></div>
+    <div class="particle" style="top: 30%; left: 25%;"></div>
+    <div class="particle" style="top: 40%; left: 85%;"></div>
+    <div class="particle" style="top: 50%; left: 10%;"></div>
+    <div class="particle" style="top: 60%; left: 70%;"></div>
+    <div class="particle" style="top: 70%; left: 30%;"></div>
+    <div class="particle" style="top: 80%; left: 60%;"></div>
+    <div class="particle" style="top: 15%; left: 50%;"></div>
+    <div class="particle" style="top: 35%; left: 40%;"></div>
+    <div class="particle" style="top: 55%; left: 90%;"></div>
+    <div class="particle" style="top: 75%; left: 5%;"></div>
+    <div class="particle" style="top: 8%; left: 65%;"></div>
+    <div class="particle" style="top: 48%; left: 55%;"></div>
+    <div class="particle" style="top: 88%; left: 45%;"></div>
+</div>
+
+<!-- گلو مرکزی -->
+<div class="bg-glow-center"></div>
+    <!-- نوبار ثابت -->
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="nav-button home">
+            🏠 خانه
+        </a>
+        
+        <a href="{% url 'mosaic' %}" class="nav-button songs">
+            🎵 آهنگ‌ها
+        </a>
+        
+        <a href="{% url 'khan' %}" class="nav-button">
+            🎤 خوانندگان
+        </a>
+        
+    </nav>
+    
+    <div class="container">
+
+        <div class="header">
+            <h1>📁 ژانرهای موسیقی</h1>
+        </div>
+
+        {% if catgs %}
+            <div class="categories-grid">
+                {% for cat in catgs %}
+                    <a href="{% url 'cat_ahang' cat.id %}" class="category-card">
+                        <div class="category-icon">🎵</div>
+                        <h2 class="category-name">{{ cat.name }}</h2>
+                        <span class="category-hint">کلیک برای مشاهده آهنگ‌ها</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">😔</div>
+                <h2>هیچ ژانری وجود ندارد!</h2>
+                <p>لطفاً از پنل ادمین ژانر اضافه کنید</p>
+            </div>
+        {% endif %}
+        
+        <hr>
+        
+    </div>
+</body>
+</html>
